@@ -23,12 +23,30 @@ b = [-140; 120; 120; 120; 220];
 T0 = 2 * ones(length(b), 1);       % initial guess
 ws = [0.5 0.8 1.0 1.02 1.1];       % relaxation factors to compare 
 
-run_case('Question 2', A, b, T0, ws, es, maxIter);
+% grab the converged T vector (nodes 1 to 5) from run_case
+T_reduced = run_case('Question 2', A, b, T0, ws, es, maxIter);
+
+% reconstruct full temperature vector
+T6 = 10; 
+T_full = [T_reduced; T6];
+nodes = 1:6; 
+positions = 0:6;
+
+% plot: temperature vs. node number
+figure;
+plot(nodes, T_full, '-o', 'LineWidth', 2, 'MarkerSize', 7, 'MarkerFaceColor', 'r');
+grid on;
+xlabel('Node Number');
+ylabel('Temperature (C)');
+title('Nodal Temperature Distribution Across Rod (Nodes 1 to 6)');
+xticks(1:6);
 
 % local functions - - -
 
 % runs gauss-seidel for each w and prints a summary table 
-function run_case(name, A, b, T0, ws, es, maxIter)
+function T_final = run_case(name, A, b, T0, ws, es, maxIter)
+    T_final = []; % initialize in case nothing converges 
+
     fprintf('\n==== %s ====\n', name);
     fprintf(' w | iterations | converged | final error (%%)\n');
     fprintf('--------------------\n');
@@ -48,6 +66,8 @@ function run_case(name, A, b, T0, ws, es, maxIter)
            % pass T5 into gradient calculating function (refer to bottom) 
            dT_dx_end = compute_right_gradient(T5, T6);
            fprintf(' Calculated gradient at right boundary (dT/dx  at x=0.5): %.4f C/m\n', dT_dx_end);
+        
+           T_final = T; % overwrites with the latest converged U 
         end 
     end
 end 
